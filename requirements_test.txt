@@ -1,4 +1,6 @@
 -r requirements.txt
+# The pinned HA test stack requires the pre-5 pycares result types.
+pycares<5
 flake8~=7.3
 flake8-docstrings~=1.7
 fnv-hash-fast

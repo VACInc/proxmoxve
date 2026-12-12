@@ -60,9 +60,7 @@ class ProxmoxCoordinator(
     """Proxmox VE data update coordinator."""
 
 
-class ProxmoxHACoordinator(
-    DataUpdateCoordinator[dict[str, ProxmoxHAResourceData]]
-):
+class ProxmoxHACoordinator(DataUpdateCoordinator[dict[str, ProxmoxHAResourceData]]):
     """Proxmox VE HA resources coordinator keyed by SID (for example, `ct:100`)."""
 
     def __init__(
@@ -1121,6 +1119,7 @@ def poll_api(
     api_path: str,
     api_category: ProxmoxType,
     resource_id: str | int | None = None,
+    *,
     issue_crete_permissions: bool | None = True,
 ) -> dict[str, Any] | None:
     """Return data from the Proxmox Node API."""
@@ -1131,7 +1130,7 @@ def poll_api(
     ) -> str:
         """Return the permissions required for the resource."""
         match api_category:
-            case ProxmoxType.Node:
+            case ProxmoxType.Node | ProxmoxType.Disk | ProxmoxType.Tasks:
                 return f"['perm','/nodes/{resource_id}',['Sys.Audit']]"
             case ProxmoxType.QEMU | ProxmoxType.LXC:
                 return f"['perm','/vms/{resource_id}',['VM.Audit']]"
@@ -1139,10 +1138,6 @@ def poll_api(
                 return f"['perm','/storage/{resource_id}',['Datastore.Audit'],'any',1]"
             case ProxmoxType.Update:
                 return f"['perm','/nodes/{resource_id}',['Sys.Modify']]"
-            case ProxmoxType.Disk:
-                return f"['perm','/nodes/{resource_id}',['Sys.Audit']]"
-            case ProxmoxType.Tasks:
-                return f"['perm','/nodes/{resource_id}',['Sys.Audit']]"
             case _:
                 return "Unmapped"
 

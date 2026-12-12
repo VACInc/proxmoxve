@@ -1,4 +1,5 @@
 """Regression checks for task sensor attributes."""
+
 import json
 from types import SimpleNamespace
 

@@ -39,6 +39,13 @@ TO_REDACT_API = [""]
 TO_REDACT_DATA = ["configuration_url"]
 
 
+def _guest_error(error: ResourceException) -> ResourceException | str:
+    """Give both guest types the same permission message."""
+    if error.status_code == 403:
+        return "403 Forbidden: Permission check failed"
+    return error
+
+
 async def async_get_api_data_diagnostics(
     hass: HomeAssistant, config_entry: ConfigEntry
 ) -> dict[str, Any]:
@@ -87,12 +94,7 @@ async def async_get_api_data_diagnostics(
                 except ResourceException as error:
                     nodes[node["node"]]["qemu"][qemu["vmid"]]["backups"] = error
         except ResourceException as error:
-            if error.status_code == 403:
-                nodes[node["node"]]["qemu"]["error"] = (
-                    "403 Forbidden: Permission check failed"
-                )
-            else:
-                nodes[node["node"]]["qemu"]["error"] = error
+            nodes[node["node"]]["qemu"]["error"] = _guest_error(error)
 
         try:
             nodes[node["node"]]["lxc"] = {}
@@ -112,12 +114,7 @@ async def async_get_api_data_diagnostics(
                 except ResourceException as error:
                     nodes[node["node"]]["lxc"][lxc["vmid"]]["backups"]["error"] = error
         except ResourceException as error:
-            if error.status_code == 403:
-                nodes[node["node"]]["lxc"]["error"] = (
-                    "403 Forbidden: Permission check failed"
-                )
-            else:
-                nodes[node["node"]]["lxc"]["error"] = error
+            nodes[node["node"]]["lxc"]["error"] = _guest_error(error)
 
         try:
             nodes[node["node"]]["storage"] = await hass.async_add_executor_job(
